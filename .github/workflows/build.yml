@@ -7,28 +7,34 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     container:
       image: devkitpro/devkitarm:latest
 
     steps:
       - uses: actions/checkout@v4
 
-      - name: Inspect Nintendo DS toolchain
+      - name: Install Python dependencies
         run: |
-          echo "=== INSTALLED PACKAGES ==="
-          dkp-pacman -Q
+          apt-get update
+          apt-get install -y python3 python3-pil
 
-          echo "=== SPEC FILES ==="
-          find /opt/devkitpro -name '*.specs'
+      - name: Verify toolchain
+        run: |
+          test -f "$DEVKITPRO/calico/share/ds9.specs"
+          test -f "$DEVKITPRO/calico/bin/ds7_maine.elf"
 
-          echo "=== DS BUILD RULES ==="
-          cat "$DEVKITARM/ds_rules"
+      - name: Build BatESSA
+        run: make
 
-          echo "=== LIBNDS LIBRARIES ==="
-          ls -la "$DEVKITPRO/libnds/lib"
+      - name: Verify NDS file
+        run: |
+          test -s BatESSA.nds
+          ls -lh BatESSA.nds
 
-          echo "=== CALICO FILES ==="
-          find "$DEVKITPRO/calico" -name '*.a' -o -name '*.specs' -o -name '*.elf'
-
-          echo "=== ARM7 BINARIES ==="
-          find /opt/devkitpro -iname '*arm7*'
+      - name: Upload BatESSA
+        uses: actions/upload-artifact@v4
+        with:
+          name: BatESSA-DSi
+          path: BatESSA.nds
+          if-no-files-found: error
