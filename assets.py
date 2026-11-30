@@ -23,3 +23,13 @@ with open('source/assets.h','w') as f:
      for xx in (x+5,x+17): d.rectangle((xx,yy,xx+5,yy+7),fill=(241,195,105))
   emit(f,'scene%d'%w,im)
  f.write('static const unsigned short *scenes[]={scene0,scene1,scene2,scene3,scene4,scene5,scene6,scene7};\n')
+ # Additional sprite and bitmap font assets
+ from PIL import ImageFont
+ for i in range(4):
+  im=Image.open('enemies/enemy%d.png'%(i+1)).convert('RGBA'); im.thumbnail((24,24)); out=Image.new('RGBA',(24,24)); out.paste(im,((24-im.width)//2,24-im.height)); emit(f,'enemy%d'%i,out)
+ f.write('static const unsigned short *enemies[]={enemy0,enemy1,enemy2,enemy3};\n')
+ font=ImageFont.load_default(); bits=[]
+ for ch in range(32,127):
+  im=Image.new('1',(8,12)); ImageDraw.Draw(im).text((0,0),chr(ch),font=font,fill=1)
+  bits.extend(sum(int(im.getpixel((x,y)))<<x for x in range(8)) for y in range(12))
+ f.write('static const unsigned char glyphs[]={'+','.join(map(str,bits))+'};\n')
