@@ -1,5 +1,6 @@
 from PIL import Image, ImageDraw
 import random
+from pathlib import Path
 names=['moocow','daisybelle','cookie','batcow-outfit','princess-outfit','streudel','handler']
 def emit(f,name,im):
  im=im.convert('RGBA'); f.write('static const unsigned short '+name+'[]={'+','.join(str(0 if a<100 else 32768|(r>>3)|((g>>3)<<5)|((b>>3)<<10)) for r,g,b,a in im.getdata())+'};\n')
@@ -21,8 +22,18 @@ with open('source/assets.h','w') as f:
     d.rectangle((x,y,x+27,165),fill=tuple(max(0,c-40) for c in b)); d.polygon([(x-4,y),(x+13,y-17),(x+31,y)],fill=(91,55,73));
     for yy in range(y+8,150,15):
      for xx in (x+5,x+17): d.rectangle((xx,yy,xx+5,yy+7),fill=(241,195,105))
+  path=Path('backgrounds/world%d.png'%(w+1))
+  if path.exists(): im=Image.open(path).convert('RGB').resize((256,192))
   emit(f,'scene%d'%w,im)
+  path=Path('maps/world%d.png'%(w+1))
+  m=Image.open(path).convert('RGB').resize((256,192)) if path.exists() else Image.new('RGB',(256,192),b)
+  emit(f,'map%d'%w,m)
  f.write('static const unsigned short *scenes[]={scene0,scene1,scene2,scene3,scene4,scene5,scene6,scene7};\n')
+ f.write('static const unsigned short *maps[]={map0,map1,map2,map3,map4,map5,map6,map7};\n')
+ for i,n in enumerate(['opening','lair','dinner','kidnapping','ending']):
+  path=Path('scenes/'+n+'.png'); im=Image.open(path).convert('RGB').resize((256,192)) if path.exists() else Image.new('RGB',(256,192),(75,65,85))
+  emit(f,'cut%d'%i,im)
+ f.write('static const unsigned short *cuts[]={cut0,cut1,cut2,cut3,cut4};\n')
  # Additional sprite and bitmap font assets
  from PIL import ImageFont
  for i in range(4):
