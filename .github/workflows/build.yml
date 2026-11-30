@@ -1,14 +1,34 @@
 name: Build BatESSA
-on: [push, workflow_dispatch]
+
+on:
+  push:
+  workflow_dispatch:
+
 jobs:
   build:
     runs-on: ubuntu-latest
-    container: devkitpro/devkitarm:latest
+    container:
+      image: devkitpro/devkitarm:latest
+
     steps:
       - uses: actions/checkout@v4
-      - run: apt-get update && apt-get install -y python3-pil
-      - run: make
-      - uses: actions/upload-artifact@v4
-        with:
-          name: BatESSA-DSi
-          path: BatESSA.nds
+
+      - name: Inspect Nintendo DS toolchain
+        run: |
+          echo "=== INSTALLED PACKAGES ==="
+          dkp-pacman -Q
+
+          echo "=== SPEC FILES ==="
+          find /opt/devkitpro -name '*.specs'
+
+          echo "=== DS BUILD RULES ==="
+          cat "$DEVKITARM/ds_rules"
+
+          echo "=== LIBNDS LIBRARIES ==="
+          ls -la "$DEVKITPRO/libnds/lib"
+
+          echo "=== CALICO FILES ==="
+          find "$DEVKITPRO/calico" -name '*.a' -o -name '*.specs' -o -name '*.elf'
+
+          echo "=== ARM7 BINARIES ==="
+          find /opt/devkitpro -iname '*arm7*'
