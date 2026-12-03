@@ -2,7 +2,7 @@
 #define S(t) talk(5,"Streudel",t,9)
 #define N(t) talk(-1,"Narrator",t,9)
 #define B(t) talk(3,"BatESSA",t,7)
-void sparkle(int scene,int normal,int run){for(int t=0;t<90;t++){bg(scene,0);for(int i=0;i<3;i++)pic(normal?i:i+3,20+i*76+(run?t*4:0),96,1);for(int i=0;i<35;i++)rect((i*71+t*4)%256,(i*43+t*3)%192,3,3,C(31,28,31));frame();}}
+void sparkle(int scene,int normal,int run){EFFECT(spark);for(int t=0;t<90;t++){bg(scene,0);for(int i=0;i<3;i++)pic(normal?i:i+3,20+i*76+(run?t*4:0),96,1);for(int i=0;i<35;i++)rect((i*71+t*4)%256,(i*43+t*3)%192,3,3,C(31,28,31));frame();}}
 void skit(int l){char group[16];snprintf(group,sizeof group,"%d-%d",l/10+1,l%10+1);voiceGroup(group);switch(l){
 case 2:D("Uh, do you know what a broom is?");S("Rude.");D("I'm just saying, it's gross.");break;
 case 5:D("So... ever seen Hamilton?");S("Ham-uhh- what?");D("How does a-");break;
